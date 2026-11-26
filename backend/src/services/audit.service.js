@@ -1,16 +1,15 @@
 'use strict';
 
-const prisma = require('../config/prisma');
-
 const clip = (value, max) => (value == null ? null : String(value).slice(0, max));
 
 /**
  * Writes one audit log row. Pass a Prisma transaction client as `db` to make
- * the log part of a database transaction (used for money operations later).
+ * the log part of a database transaction (used for money operations).
  * Throws on failure.
  */
-function log({ userId = null, action, entityType, entityId = null, description = null }, db = prisma) {
-  return db.auditLog.create({
+function log({ userId = null, action, entityType, entityId = null, description = null }, db) {
+  const client = db || require('../config/prisma');
+  return client.auditLog.create({
     data: {
       userId,
       action: clip(action, 60),
