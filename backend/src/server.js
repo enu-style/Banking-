@@ -1,21 +1,20 @@
-require('dotenv').config();
-const express = require('express');
+'use strict';
+
+const env = require('./config/env');
+const app = require('./app');
 const prisma = require('./config/prisma');
 
-const app = express();
-const PORT = process.env.PORT || 5000;
-
-app.get('/api/health', async (req, res) => {
-  try {
-    const [users, accounts] = await Promise.all([
-      prisma.user.count(),
-      prisma.account.count(),
-    ]);
-    res.json({ success: true, database: 'connected', users, accounts });
-  } catch (err) {
-    console.error(err);
-    res.status(500).json({ success: false, database: 'unreachable' });
-  }
+const server = app.listen(env.PORT, () => {
+  console.log(`API listening on http://localhost:${env.PORT} (${env.NODE_ENV})`);
 });
 
-app.listen(PORT, () => console.log(`API listening on http://localhost:${PORT}`));
+async function shutdown(signal) {
+  console.log(`${signal} received, shutting down...`);
+  server.close(async () => {
+    await prisma.$disconnect();
+    process.exit(0);
+  });
+}
+
+process.on('SIGINT', () => shutdown('SIGINT'));
+process.on('SIGTERM', () => shutdown('SIGTERM'));
