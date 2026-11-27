@@ -1,6 +1,7 @@
 'use strict';
 
 const service = require('../services/transaction.service');
+const queries = require('../services/transaction-query.service');
 const { sendSuccess } = require('../utils/response');
 
 async function deposit(req, res) {
@@ -13,4 +14,22 @@ async function withdraw(req, res) {
   sendSuccess(res, { data: { receipt }, message: 'Withdrawal successful', status: 201 });
 }
 
-module.exports = { deposit, withdraw };
+async function list(req, res) {
+  sendSuccess(res, { data: await queries.listTransactions(req.query, req.user) });
+}
+
+async function getOne(req, res) {
+  sendSuccess(res, { data: { transaction: await queries.getTransaction(req.params.id, req.user) } });
+}
+
+async function exportCsv(req, res) {
+  const { filename, csv } = await queries.exportCsv(req.query, req.user);
+  res.set({
+    'Content-Type': 'text/csv; charset=utf-8',
+    'Content-Disposition': `attachment; filename="${filename}"`,
+    'Cache-Control': 'no-store', // financial data must not be cached
+  });
+  res.send(csv);
+}
+
+module.exports = { deposit, withdraw, list, getOne, exportCsv };

@@ -1,6 +1,7 @@
 'use strict';
 
 const service = require('../services/account.service');
+const queries = require('../services/transaction-query.service');
 const { sendSuccess } = require('../utils/response');
 
 async function create(req, res) {
@@ -25,4 +26,8 @@ async function updateStatus(req, res) {
   sendSuccess(res, { data: { account }, message: `Account is now ${account.status}` });
 }
 
-module.exports = { create, list, getOne, getByNumber, updateStatus };
+async function transactions(req, res) {
+  sendSuccess(res, { data: await queries.listForAccount(req.params.id, req.query, req.user) });
+}
+
+module.exports = { create, list, getOne, getByNumber, updateStatus, transactions };

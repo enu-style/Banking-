@@ -56,4 +56,35 @@ const paginationQuery = {
 
 const searchText = z.string().trim().max(100).optional();
 
-module.exports = { uuid, idParams, accountNumber, amount, nullableText, paginationQuery, searchText };
+// Filter forms often send "?type=" for "all". Treat an empty value as "not provided".
+const emptyToUndefined = (schema) => z.preprocess((v) => (v === '' ? undefined : v), schema);
+
+// A real calendar date "YYYY-MM-DD" (used for report filters).
+const dateOnly = z
+  .string()
+  .regex(/^\d{4}-\d{2}-\d{2}$/, 'Use the format YYYY-MM-DD')
+  .refine((text) => {
+    const d = new Date(`${text}T00:00:00.000Z`);
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === text;
+  }, 'Invalid date');
+
+// Minutes ahead of UTC (Ethiopia = 180). Used to decide where one "day" ends.
+const tzOffset = z.coerce.number().int().min(-720).max(840).default(0);
+
+const rangeIsValid = (d) => !d.from || !d.to || d.from <= d.to;
+const rangeMessage = { message: '"from" must not be after "to"', path: ['from'] };
+
+module.exports = {
+  uuid,
+  idParams,
+  accountNumber,
+  amount,
+  nullableText,
+  paginationQuery,
+  searchText,
+  emptyToUndefined,
+  dateOnly,
+  tzOffset,
+  rangeIsValid,
+  rangeMessage,
+};

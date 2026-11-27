@@ -8,6 +8,7 @@ const validate = require('../middleware/validate');
 const asyncHandler = require('../utils/asyncHandler');
 const { ROLES } = require('../config/roles');
 const { idParams } = require('../validators/common.validators');
+const { accountTransactionsQuery } = require('../validators/transaction.validators');
 const {
   createAccountSchema,
   listAccountsQuery,
@@ -28,6 +29,7 @@ router.get('/', authorize(ADMIN, TELLER, CUSTOMER), validate({ query: listAccoun
 // Must come before '/:id'
 router.get('/number/:accountNumber', authorize(ADMIN, TELLER, CUSTOMER), validate({ params: accountNumberParams }), asyncHandler(controller.getByNumber));
 router.get('/:id', authorize(ADMIN, TELLER, CUSTOMER), validate({ params: idParams }), asyncHandler(controller.getOne));
+router.get('/:id/transactions', authorize(ADMIN, TELLER, CUSTOMER), validate({ params: idParams, query: accountTransactionsQuery }), asyncHandler(controller.transactions));
 
 // Only an administrator can suspend or re-activate an account.
 router.put('/:id/status', authorize(ADMIN), validate({ params: idParams, body: updateStatusSchema }), asyncHandler(controller.updateStatus));

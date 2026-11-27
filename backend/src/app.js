@@ -21,6 +21,8 @@ app.use(
     origin: env.CLIENT_URL,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization'],
+    // Lets the browser read the file name of CSV downloads.
+    exposedHeaders: ['Content-Disposition'],
   })
 );
 app.use(express.json({ limit: '100kb' }));
