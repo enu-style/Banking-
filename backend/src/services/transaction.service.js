@@ -134,4 +134,4 @@ const deposit = (input, actor) =>
 const withdraw = (input, actor) =>
   runInTransaction((tx) => applyTransaction(tx, { ...input, type: 'WITHDRAWAL' }, actor));
 
-module.exports = { deposit, withdraw, applyTransaction, runInTransaction, TX_OPTIONS };
+module.exports = { deposit, withdraw, applyTransaction, lockAccount, runInTransaction, TX_OPTIONS };

@@ -8,6 +8,7 @@ const transactionRoutes = require('./transaction.routes');
 const dashboardRoutes = require('./dashboard.routes');
 const userRoutes = require('./user.routes');
 const auditLogRoutes = require('./auditlog.routes');
+const compilerRoutes = require('./compiler.routes');
 
 const router = express.Router();
 
@@ -18,6 +19,6 @@ router.use('/transactions', transactionRoutes);
 router.use('/dashboard', dashboardRoutes);
 router.use('/users', userRoutes);
 router.use('/audit-logs', auditLogRoutes);
-// Later phase adds: compiler.
+router.use('/compiler', compilerRoutes);
 
 module.exports = router;
