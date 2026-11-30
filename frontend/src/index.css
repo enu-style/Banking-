@@ -1,0 +1,101 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Design tokens (HSL triplets). Brand palette from the project brief:
+    navy #142D4E  royal blue #2563EB  teal #14B8A6  background #F8FAFC
+*/
+@layer base {
+  :root {
+    --background: 210 40% 98%;
+    --foreground: 214 59% 12%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 214 59% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 214 59% 12%;
+
+    --primary: 214 59% 19%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 221 83% 53%;
+    --secondary-foreground: 0 0% 100%;
+
+    /* light teal tint used for hover surfaces; the solid brand teal is --teal */
+    --accent: 173 58% 93%;
+    --accent-foreground: 214 59% 19%;
+    --teal: 173 80% 40%;
+    --teal-text: 175 77% 26%; /* teal dark enough for text on white */
+
+    --muted: 210 40% 96%;
+    --muted-foreground: 215 16% 40%;
+
+    --success: 142 71% 29%;
+    --success-foreground: 0 0% 100%;
+    --warning: 32 95% 36%;
+    --warning-foreground: 0 0% 100%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 32% 91%;
+    --input: 214 25% 80%;
+    --ring: 221 83% 53%;
+
+    --radius: 0.75rem;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html {
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    font-feature-settings: 'tnum' 1; /* tabular figures: amounts line up in columns */
+  }
+
+  ::selection {
+    background: hsl(var(--teal) / 0.25);
+  }
+}
+
+@layer utilities {
+  /* Thin ledger lines, used behind the login brand panel */
+  .bg-ledger {
+    background-image: repeating-linear-gradient(
+      to bottom,
+      transparent 0,
+      transparent 39px,
+      rgb(255 255 255 / 0.05) 39px,
+      rgb(255 255 255 / 0.05) 40px
+    );
+  }
+}
+
+/* ---- Printing a receipt: show only the receipt dialog ---- */
+@media print {
+  #root {
+    display: none !important;
+  }
+  body {
+    background: #fff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-receipt {
+    position: static !important;
+    transform: none !important;
+    animation: none !important;
+    box-shadow: none !important;
+    max-height: none !important;
+    overflow: visible !important;
+    width: 100% !important;
+    max-width: 420px !important;
+    margin: 0 auto !important;
+    border: 1px solid #94a3b8 !important;
+  }
+}

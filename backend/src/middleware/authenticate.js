@@ -32,7 +32,7 @@ const authenticate = asyncHandler(async (req, res, next) => {
   });
 
   if (!user) throw new AppError('Invalid authentication token', 401, 'TOKEN_INVALID');
-  if (user.status !== 'ACTIVE') throw forbidden('Your user account is suspended');
+  if (user.status !== 'ACTIVE') throw new AppError('Your user account is suspended', 403, 'USER_SUSPENDED');
 
   req.user = user;
   next();
