@@ -69,7 +69,6 @@ export const NAV_ITEMS = [
     icon: 'compiler',
     section: 'Tools',
     roles: [ADMIN, TELLER],
-    phase: 9,
     description: 'Write BankLang programs, inspect every compiler phase and run them.',
   },
   {

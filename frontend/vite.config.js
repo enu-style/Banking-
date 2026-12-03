@@ -16,6 +16,10 @@ export default defineConfig({
     // The backend only allows this origin (CLIENT_URL). Fail loudly if the port is taken.
     strictPort: true,
   },
+  build: {
+    // The code editor (Monaco) is large by nature. It is loaded only on the compiler page.
+    chunkSizeWarningLimit: 4000,
+  },
   test: {
     globals: true,
     environment: 'node',

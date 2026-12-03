@@ -1,35 +1,32 @@
-import { Navigate, Route, Routes } from 'react-router-dom';
+import { Suspense, lazy } from 'react';
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { HOME_PATH, NAV_ITEMS } from '@/config/navigation';
+import { ErrorBoundary } from '@/components/common/ErrorBoundary';
+import { PageLoader } from '@/components/common/PageLoader';
 import AppLayout from '@/layouts/AppLayout';
-import AccountsPage from '@/pages/accounts/AccountsPage';
-import AuditLogs from '@/pages/AuditLogs';
 import ComingSoon from '@/pages/ComingSoon';
-import CustomersPage from '@/pages/customers/CustomersPage';
-import Dashboard from '@/pages/Dashboard';
-import Deposit from '@/pages/Deposit';
 import Login from '@/pages/Login';
 import NotFound from '@/pages/NotFound';
-import Transactions from '@/pages/Transactions';
-import Users from '@/pages/Users';
-import Withdraw from '@/pages/Withdraw';
 import ProtectedRoute from '@/routes/ProtectedRoute';
 import PublicOnlyRoute from '@/routes/PublicOnlyRoute';
 import RoleRoute from '@/routes/RoleRoute';
 
-// The page for each path. Paths not listed here show the "coming soon" page
-// (only the BankLang compiler, which phase 9 adds).
+// The page for each path. Each page is downloaded only when it is opened, so the sign-in page
+// and the dashboards load fast, and the code editor (large) is only fetched on the compiler page.
 const PAGES = {
-  '/dashboard': Dashboard,
-  '/customers': CustomersPage,
-  '/accounts': AccountsPage,
-  '/deposit': Deposit,
-  '/withdraw': Withdraw,
-  '/transactions': Transactions,
-  '/users': Users,
-  '/audit-logs': AuditLogs,
+  '/dashboard': lazy(() => import('@/pages/Dashboard')),
+  '/customers': lazy(() => import('@/pages/customers/CustomersPage')),
+  '/accounts': lazy(() => import('@/pages/accounts/AccountsPage')),
+  '/deposit': lazy(() => import('@/pages/Deposit')),
+  '/withdraw': lazy(() => import('@/pages/Withdraw')),
+  '/transactions': lazy(() => import('@/pages/Transactions')),
+  '/compiler': lazy(() => import('@/pages/Compiler')),
+  '/users': lazy(() => import('@/pages/Users')),
+  '/audit-logs': lazy(() => import('@/pages/AuditLogs')),
 };
 
 export default function AppRoutes() {
+  const { pathname } = useLocation();
   return (
     <Routes>
       <Route
@@ -59,7 +56,11 @@ export default function AppRoutes() {
               path={`${item.to}/*`}
               element={
                 <RoleRoute roles={item.roles}>
-                  <Page />
+                  <ErrorBoundary resetKey={pathname}>
+                    <Suspense fallback={<PageLoader />}>
+                      <Page />
+                    </Suspense>
+                  </ErrorBoundary>
                 </RoleRoute>
               }
             />
